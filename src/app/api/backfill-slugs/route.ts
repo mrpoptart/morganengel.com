@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
 import { ADMIN_UIDS } from "@/lib/auth";
 import { slugify } from "@/lib/slug";
@@ -78,5 +79,6 @@ export async function POST(request: Request) {
       .update({ slug: f.newSlug, updatedAt: Timestamp.now() });
     fixed++;
   }
+  revalidatePath("/", "layout");
   return NextResponse.json({ dryRun: false, fixed, fixes });
 }

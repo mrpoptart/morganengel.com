@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
 import { ADMIN_UIDS } from "@/lib/auth";
 
@@ -79,5 +80,6 @@ export async function POST(request: Request) {
     await adminDb.collection("posts").doc(d.id).delete();
     deleted++;
   }
+  revalidatePath("/", "layout");
   return NextResponse.json({ dryRun: false, deleted, duplicates: dups });
 }

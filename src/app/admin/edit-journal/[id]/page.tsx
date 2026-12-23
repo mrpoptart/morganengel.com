@@ -90,7 +90,8 @@ export default function EditJournalPage() {
           coverImage,
           gallery,
           tripId: tripId || null,
-        });
+          // Autosave only runs on drafts. Save/Publish refreshes the public site.
+        }, { refresh: false });
         setAutoSaved(true);
         setSaveError(null);
       } catch (error) {

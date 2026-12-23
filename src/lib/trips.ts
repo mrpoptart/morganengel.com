@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { withTimeout } from "./withTimeout";
+import { refreshPublicSite } from "./refreshPublicSite";
 import { ensureSlug } from "./slug";
 import type { Trip } from "@/types/trip";
 
@@ -85,6 +86,7 @@ export async function createTrip(data: {
   if (data.author) payload.author = data.author;
 
   const docRef = await withTimeout(addDoc(tripsRef, payload));
+  await refreshPublicSite();
   return docRef.id;
 }
 
@@ -119,8 +121,10 @@ export async function updateTrip(
   }
 
   await withTimeout(updateDoc(doc(db, "trips", id), updates));
+  await refreshPublicSite();
 }
 
 export async function deleteTrip(id: string): Promise<void> {
   await deleteDoc(doc(db, "trips", id));
+  await refreshPublicSite();
 }

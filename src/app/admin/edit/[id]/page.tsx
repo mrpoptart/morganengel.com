@@ -70,7 +70,8 @@ export default function EditPostPage() {
           slug: slug.trim(),
           content: await uploadInlineImages(htmlRef.current),
           tags: tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
-        });
+          // Autosave only runs on drafts. Save/Publish refreshes the public site.
+        }, { refresh: false });
         setAutoSaved(true);
         setSaveError(null);
       } catch (error) {

@@ -7,8 +7,6 @@ import {
   type ServerJournalEntry,
 } from "@/lib/posts-server";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   title: "Engel Family Travel Journal",
   description: "Travel journals, grouped by trip.",

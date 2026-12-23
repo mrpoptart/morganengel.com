@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
 import { ADMIN_UIDS } from "@/lib/auth";
 import { NZ_NOTES_POSTS } from "@/lib/nz-notes";
@@ -74,5 +75,6 @@ export async function POST(request: Request) {
   }
 
   const created = results.filter((r) => r.created).length;
+  revalidatePath("/", "layout");
   return NextResponse.json({ created, total: results.length, results });
 }

@@ -3,11 +3,17 @@ import type { Metadata } from "next";
 import {
   getTripBySlugServer,
   getJournalByTripServer,
+  getPublishedTripsServer,
 } from "@/lib/posts-server";
 import type { RoutePoint } from "@/components/TripRouteMap";
 import TripContent from "./TripContent";
 
-export const revalidate = 60;
+// Prerender every published trip at build time. Pages stay cached until an
+// admin edit calls revalidatePath (see src/app/api/revalidate/route.ts).
+export async function generateStaticParams() {
+  const trips = await getPublishedTripsServer();
+  return trips.map((t) => ({ slug: t.slug }));
+}
 
 type Props = {
   params: Promise<{ slug: string }>;
