@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { withTimeout } from "./withTimeout";
+import { refreshPublicSite } from "./refreshPublicSite";
 import { ensureSlug } from "./slug";
 import type { JournalEntry, GeoLocation } from "@/types/journal";
 
@@ -130,6 +131,7 @@ export async function createJournal(data: {
   if (data.author) payload.author = data.author;
 
   const docRef = await withTimeout(addDoc(journalRef, payload));
+  await refreshPublicSite();
   return docRef.id;
 }
 
@@ -146,7 +148,8 @@ export async function updateJournal(
     gallery: string[];
     tripId: string | null;
     publishedAt: Date;
-  }>
+  }>,
+  { refresh = true }: { refresh?: boolean } = {}
 ): Promise<void> {
   const updates: Record<string, unknown> = {
     updatedAt: Timestamp.now(),
@@ -178,8 +181,10 @@ export async function updateJournal(
   }
 
   await withTimeout(updateDoc(doc(db, "journal", id), updates));
+  if (refresh) await refreshPublicSite();
 }
 
 export async function deleteJournal(id: string): Promise<void> {
   await deleteDoc(doc(db, "journal", id));
+  await refreshPublicSite();
 }

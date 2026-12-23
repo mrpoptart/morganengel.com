@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
 import { ADMIN_UIDS } from "@/lib/auth";
 import { Timestamp } from "firebase-admin/firestore";
@@ -56,5 +57,6 @@ export async function POST(request: Request) {
     createdAt: now,
     updatedAt: now,
   });
+  revalidatePath("/", "layout");
   return NextResponse.json({ tripId: ref.id, slug, title, created: true });
 }

@@ -1,9 +1,17 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPostBySlugServer } from "@/lib/posts-server";
+import {
+  getPostBySlugServer,
+  getPublishedPostsServer,
+} from "@/lib/posts-server";
 import PostContent from "./PostContent";
 
-export const revalidate = 60;
+// Prerender every published post at build time. Pages stay cached until an
+// admin edit calls revalidatePath (see src/app/api/revalidate/route.ts).
+export async function generateStaticParams() {
+  const posts = await getPublishedPostsServer();
+  return posts.map((p) => ({ slug: p.slug }));
+}
 
 type Props = {
   params: Promise<{ slug: string }>;

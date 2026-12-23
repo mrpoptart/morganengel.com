@@ -4,10 +4,16 @@ import {
   getJournalBySlugServer,
   getTripByIdServer,
   getJournalByTripServer,
+  getPublishedJournalServer,
 } from "@/lib/posts-server";
 import JournalContent from "./JournalContent";
 
-export const revalidate = 60;
+// Prerender every published journal entry at build time. Pages stay cached until an
+// admin edit calls revalidatePath (see src/app/api/revalidate/route.ts).
+export async function generateStaticParams() {
+  const entries = await getPublishedJournalServer();
+  return entries.map((e) => ({ slug: e.slug }));
+}
 
 type Props = {
   params: Promise<{ slug: string }>;

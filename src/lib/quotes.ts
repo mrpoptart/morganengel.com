@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { withTimeout } from "./withTimeout";
+import { refreshPublicSite } from "./refreshPublicSite";
 import type { Quote } from "@/types/quote";
 
 const quotesRef = collection(db, "quotes");
@@ -48,6 +49,7 @@ export async function createQuote(data: {
       updatedAt: now,
     })
   );
+  await refreshPublicSite();
   return docRef.id;
 }
 
@@ -64,8 +66,10 @@ export async function updateQuote(
     updates.publishedAt = Timestamp.fromDate(data.publishedAt);
   }
   await withTimeout(updateDoc(doc(db, "quotes", id), updates));
+  await refreshPublicSite();
 }
 
 export async function deleteQuote(id: string): Promise<void> {
   await deleteDoc(doc(db, "quotes", id));
+  await refreshPublicSite();
 }

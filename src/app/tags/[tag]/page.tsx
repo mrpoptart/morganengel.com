@@ -2,7 +2,13 @@ import Link from "next/link";
 import { PostCard } from "@/components/PostCard";
 import { getPublishedPostsServer } from "@/lib/posts-server";
 
-export const revalidate = 60;
+// Prerender every published tag page at build time. Pages stay cached until an
+// admin edit calls revalidatePath (see src/app/api/revalidate/route.ts).
+export async function generateStaticParams() {
+  const posts = await getPublishedPostsServer();
+  const tags = new Set(posts.flatMap((p) => p.tags));
+  return [...tags].map((tag) => ({ tag }));
+}
 
 type Props = {
   params: Promise<{ tag: string }>;

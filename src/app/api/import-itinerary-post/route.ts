@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { parse } from "node-html-parser";
 import { adminDb, adminAuth, adminBucket } from "@/lib/firebase-admin";
 import { ADMIN_UIDS } from "@/lib/auth";
@@ -130,6 +131,7 @@ export async function POST(request: Request) {
   if (uploaded.length) doc.coverImage = uploaded[0];
 
   const ref = await adminDb.collection("journal").add(doc);
+  revalidatePath("/", "layout");
   return NextResponse.json({
     created: true,
     id: ref.id,

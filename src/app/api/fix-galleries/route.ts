@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
 import { ADMIN_UIDS } from "@/lib/auth";
 import { flattenWeeblyGalleries } from "@/lib/import-parse";
@@ -73,5 +74,6 @@ export async function POST(request: Request) {
       fixed++;
     }
   }
+  revalidatePath("/", "layout");
   return NextResponse.json({ dryRun: false, fixed, fixes });
 }

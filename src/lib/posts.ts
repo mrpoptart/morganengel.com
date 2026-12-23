@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { withTimeout } from "./withTimeout";
+import { refreshPublicSite } from "./refreshPublicSite";
 import { ensureSlug } from "./slug";
 import type { Post } from "@/types/post";
 
@@ -110,6 +111,7 @@ export async function createPost(data: {
   };
   if (data.author) payload.author = data.author;
   const docRef = await withTimeout(addDoc(postsRef, payload));
+  await refreshPublicSite();
   return docRef.id;
 }
 
@@ -122,7 +124,8 @@ export async function updatePost(
     status: "draft" | "published";
     slug: string;
     publishedAt: Date;
-  }>
+  }>,
+  { refresh = true }: { refresh?: boolean } = {}
 ): Promise<void> {
   const updates: Record<string, unknown> = {
     ...data,
@@ -148,6 +151,7 @@ export async function updatePost(
   }
 
   await withTimeout(updateDoc(doc(db, "posts", id), updates));
+  if (refresh) await refreshPublicSite();
 }
 
 export async function getAllTags(): Promise<string[]> {
@@ -164,4 +168,5 @@ export async function getAllTags(): Promise<string[]> {
 
 export async function deletePost(id: string): Promise<void> {
   await deleteDoc(doc(db, "posts", id));
+  await refreshPublicSite();
 }
