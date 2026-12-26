@@ -6,6 +6,7 @@ import { getAllPosts, deletePost } from "@/lib/posts";
 import { getQuotes, deleteQuote } from "@/lib/quotes";
 import { getAllJournal, deleteJournal } from "@/lib/journal";
 import { getAllTrips, deleteTrip } from "@/lib/trips";
+import { ClaudeConnections } from "@/components/ClaudeConnections";
 import type { Post } from "@/types/post";
 import type { Quote } from "@/types/quote";
 import type { JournalEntry } from "@/types/journal";
@@ -332,6 +333,7 @@ export default function AdminDashboard() {
           </tbody>
         </table>
       </div>
+      <ClaudeConnections />
     </div>
   );
 }

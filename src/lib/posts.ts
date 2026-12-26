@@ -16,34 +16,10 @@ import { db } from "./firebase";
 import { withTimeout } from "./withTimeout";
 import { refreshPublicSite } from "./refreshPublicSite";
 import { ensureSlug } from "./slug";
+import { generateExcerpt } from "./excerpt";
 import type { Post } from "@/types/post";
 
 const postsRef = collection(db, "posts");
-
-function decodeHtmlEntities(str: string): string {
-  return str
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, code) => String.fromCharCode(parseInt(code, 16)))
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&nbsp;/g, " ");
-}
-
-function generateExcerpt(html: string, maxLength = 160): string {
-  // Turn line breaks and block boundaries into spaces so adjacent
-  // paragraphs don't run together; inline tags are stripped without a space.
-  const withBreaks = html
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<\/(p|div|h[1-6]|li|blockquote|figcaption|tr|section)>/gi, " ");
-  const text = decodeHtmlEntities(withBreaks.replace(/<[^>]+>/g, ""))
-    .replace(/\s+/g, " ")
-    .trim();
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength).replace(/\s+\S*$/, "") + "...";
-}
 
 export async function getPublishedPosts(max?: number): Promise<Post[]> {
   const q = max
